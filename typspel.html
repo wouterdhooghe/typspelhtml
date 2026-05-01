@@ -1,0 +1,198 @@
+
+<!--
+Released under https://creativecommons.org/publicdomain/zero/1.0/
+Jeff Kaufman, 2020
+-->
+
+<style>
+body {
+  font-family: sans-serif;
+  font-size: 300%;
+  color: black;
+  background:white ;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+}
+#textBox {
+  min-height: 0.5em;
+  margin-top: 0.25em;
+}
+#instructions {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  margin-right: -50%;
+  transform: translate(-50%, -50%);
+}
+#credits {
+  font-size: 33%;
+  position: absolute;
+  right: 0.5em;
+  bottom: 0.5em;
+  text-align: right;
+  line-height: 1.5;
+}
+#credits > a, #credits > a:visited {
+  color: white;
+}
+</style>
+
+<div id=splash>
+  <div id=instructions>
+  *     TYP LETTERS    * <br>
+   <br>
+  DRUK DAN OP ENTER <br>
+  <br>
+  </div>
+  
+  <div id=credits>
+  <a href="/p/the-typing-game">details</a><br>
+  inspired by <a href="https://3e.org/speak/old.html">3e.org/speak/old.html</a>
+  </div>
+</div>
+
+<div id=texts>
+  <div id=textBox><span id=input></span></div>
+  <div id=pastTexts></div>
+</div>
+
+<script>
+
+var specialetekst = " discreet ";
+
+var get = {
+            "r": 0, 
+            "t":1,
+            "e": 2
+};
+
+function clarify(utterance) {
+  var x = utterance.toLowerCase();
+
+  // Teach the speech synthesis engine how to pronounce some proper
+  // nouns that come up relatively often in our family.
+  x = x.replace(/\bricci\b/g, "ricky");
+  x = x.replace(/\boli\b/g, "awli");
+  x = x.replace(/\bange\b/g, "awnhay");
+  x = x.replace(/\boz\b/g, "aaz");
+
+  // Punctuation should be spoken.
+  if (x === ".") {
+    x = "punt";
+  } else if (x === ",") {
+    x = "comma";
+  } else if (x === " ") {
+    x = "spatie";
+  } else if (x === "'") {
+    x = "aanhalingsteken";
+  } else if (x === "?") {
+    x = "vraagteken";
+  } else if (x === "!") {
+    x = "uitroepteken";
+  } else if (x === "!") {
+    x = "uitroepteken";
+  } else if (x === "b") {
+    x = "b";
+  }
+  
+  return x;
+}
+
+function speak(utterance) {
+  // Without cancellation it builds up really long queues of things to
+  // be said if you type into it quickly, and you can't shut it up.
+  window.speechSynthesis.cancel();
+
+  // var xmltest = '<?xml version="1.0"?>\r\n<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="en-US"><emphasis>Welcome</emphasis> to the Bird Seed Emporium.  Welcome to the Bird Seed Emporium.</speak>'
+  // var msg = new SpeechSynthesisUtterance();
+ // msg.text = '<?xml version="1.0"?>\r\n<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="en-US"><emphasis>Welcome</emphasis> to the <emphasis>Bird</emphasis> Seed Emporium.  Welcome to the Bird Seed Emporium.</speak>';
+
+  // msg.text='<?xml version="1.0" encoding="ISO-8859-1"?> <speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.w3.org/2001/10/synthesis http://www.w3.org/TR/speech-synthesis/synthesis.xsd" xml:lang="en-US"> Pavlova is a meringue-based dessert named after the Russian ballerina Anna Pavlova. It is a meringue cake with a crisp crust and soft, light inside, usually topped with fruit and, optionally, whipped cream.  The name is pronounced <phoneme alphabet="ipa" ph="p&aelig;v&#712;lo&#650;v&#601;">...</phoneme> or <phoneme alphabet="ipa" ph="p&#593;&#720;v&#712;lo&#650;v&#601;">...</phoneme>, unlike the name of the dancer, which was <phoneme alphabet="ipa" ph="&#712;p&#593;&#720;vl&#601;v&#601;">...</phoneme> </speak>';
+  // msg.lang = 'en';
+  // window.speechSynthesis.speak(msg);
+
+
+
+  var UtterThis = new SpeechSynthesisUtterance(clarify(utterance));
+
+   var voices = window.speechSynthesis.getVoices();
+ // UtterThis.voice = voices[10];
+  UtterThis.lang = "nl-BE";
+  window.speechSynthesis.speak(UtterThis);
+}
+
+function archiveInput(tekst) {
+  var pastDiv = document.createElement("div");
+  var pastSpan = document.createElement("span");
+  pastSpan.textContent = tekst;
+  pastDiv.appendChild(pastSpan);
+  pastTexts.prepend(pastDiv);
+}
+
+function num(syllable) {
+  var n = '';
+  if (syllable == "O" | syllable == "R") {n=0}
+  else if (syllable == "T" | syllable=="D" | syllable=="I") {n=1}
+  else if (syllable == "G" | syllable=="H" | syllable=="E") {n=2}
+  else if (syllable == "M" | syllable=="A") {n=3}
+  else if (syllable == "S" | syllable=="Z" | syllable=="U") {n=4}
+  else if (syllable == "F" | syllable=="V" | syllable=="W") {n=5}
+  else if (syllable == "N") {n=6}
+  else if (syllable == "K" | syllable=="C") {n=7}
+  else if (syllable == "B" | syllable=="P") {n=8}
+  else if (syllable == "L") {n=9}
+  else {n=syllable}
+
+
+  return n;
+}
+
+function naargetal(tekst) {
+var getal = '';
+var i;
+for (i = 0; i < tekst.length; i++) {
+  // getal = getal + "*";
+  getal = getal + num(tekst.slice(i,Math.min(i+1,tekst.length)));
+}
+  return getal
+}
+
+var isDown = false;
+window.addEventListener("keyup", function(e) {
+  isDown = false;
+});
+
+
+window.addEventListener("keydown", function(e) {
+  if (isDown) {
+    return;
+  }
+  isDown = true;
+  
+
+  // hide the splash screen the first time someone presses a key
+  splash.style.display = "none";
+  
+  if (e.key === "Enter") {
+    speak(input.textContent);
+    archiveInput(input.textContent);
+    // OM DE GETALLEN TE ZIEN UNCOMMENT DE LIJN HIERONDER
+    // archiveInput(naargetal(input.textContent));
+    input.textContent = "";
+  } else if (e.key === "Backspace") {
+    // drop the last character from the input
+    input.textContent = input.textContent.substring(0, input.textContent.length - 1);
+    speak("weg");
+  } else if (e.key && e.key.match(/^[?!A-Za-z0-9., ']$/)) {
+    input.textContent += e.key.toUpperCase();
+    speak(e.key);
+  } 
+  
+//   else if (e.key === "F10") {
+//       // spel la vita e bella
+//       speak(specialetekst);
+//       archiveInput();
+//     }
+});
+</script>
